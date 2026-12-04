@@ -23,7 +23,8 @@ jobs:
         with:
           python-version: "3.11.9"
       - name: Install hash-pinned lock
-        run: pip install --require-hashes --only-binary=:all: -r requirements.lock
+        run: |
+          pip install --require-hashes --only-binary=:all: -r requirements.lock
       - name: Lint (ruff + mypy)
         run: make lint
       - name: Tests (timed)

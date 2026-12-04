@@ -1,0 +1,3 @@
+# LF everywhere (Makefile recipes and sh scripts break on CRLF); binary assets untouched.
+* text=auto eol=lf
+*.png binary

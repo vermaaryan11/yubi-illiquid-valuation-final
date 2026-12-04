@@ -1,0 +1,141 @@
+# ALL tunables live here. Nothing in src/ hard-codes thresholds, levels or segments.
+# Every value below is a domain default or a generic statistical choice; none were
+# tuned against the held-out test slice (see SUBMISSION.md "Assumptions").
+
+seed: 42
+
+data:
+  id_col: bond_id
+  date_col: as_of_date
+  maturity_col: maturity_date
+  target_col: price          # observed clean price per 100 face; blank => bond to be priced
+  rating_col: rating
+  coupon_col: coupon         # annual coupon rate, percent (e.g. 8.25)
+  optional_numeric: [issue_size, days_since_last_trade]
+  categorical: [sector, issuer_type, seniority]
+  # Generic long-term rating scale (best -> worst). Agency prefixes / (SO),(CE) suffixes are stripped.
+  rating_scale: [AAA, AA+, AA, AA-, A+, A, A-, BBB+, BBB, BBB-, BB+, BB, BB-, B+, B, B-, CCC, CC, C, D]
+  # Seniority is mapped ordinally when it matches (best recovery first); anything else => unknown.
+  seniority_order: [senior_secured, senior_unsecured, subordinated]
+  unknown_token: unknown
+  issue_size_col: issue_size
+  staleness_col: days_since_last_trade
+  last_trade_date_col: last_trade_date  # if present and staleness is missing: staleness = as_of - last trade
+  tenor_col: years_to_maturity  # if maturity_date is absent: maturity = as_of + tenor (years)
+  default_as_of_date: null   # e.g. "2024-06-28": valuation date for files without a date column
+  date_order: auto           # auto | dayfirst | monthfirst. auto: infer from unambiguous dd/mm values
+                             # (e.g. 15-03-2024); all-ambiguous files fall back to dayfirst. ISO unaffected.
+  coupon_units: auto         # auto | percent | decimal. auto: every positive coupon <= 1 => decimal (x100)
+  # Header matching is case/space/hyphen-insensitive; first alias present wins.
+  column_aliases:
+    bond_id: [isin, security_id, instrument_id, cusip, id]
+    as_of_date: [date, trade_date, valuation_date, asof_date, observation_date, pricing_date]
+    maturity_date: [maturity, maturity_dt, redemption_date, final_maturity]
+    rating: [credit_rating, rating_grade, issuer_rating]
+    coupon: [coupon_rate, cpn, coupon_pct, interest_rate]
+    price: [clean_price, last_price, close_price, trade_price, px, dirty_price]
+    sector: [industry, industry_sector]
+    issuer_type: [issuer_category, issuer_class]
+    seniority: [security_rank, rank]
+    issue_size: [amount_issued, issue_amount, outstanding_amount, outstanding, size]
+    days_since_last_trade: [staleness, staleness_days, days_since_trade]
+    last_trade_date: [last_traded_date, last_trade_dt]
+    years_to_maturity: [tenor, tenor_years, residual_maturity, ttm, time_to_maturity, maturity_years]
+
+pricing:
+  face_value: 100.0
+  coupon_frequency: 1        # payments per year (bullet bond, annual by default)
+  min_tenor_years: 0.0027    # ~1 day; past/zero maturities are clipped here and flagged OOD
+  max_tenor_years: 40.0      # longer maturities are clipped and flagged OOD
+  yield_bounds: [-0.02, 1.0] # decimal yields; solver + outputs are clipped to this range
+  min_price: 0.01            # outputs are floored here => strictly positive
+  solver_iterations: 80      # bisection steps for yield-from-price
+  price_units: auto          # auto | per_face. auto: if the median labelled price is >= 10^auto_scale_min_log10
+  auto_scale_min_log10: 0.75 # away from face_value (e.g. 0.985 = fraction of par, 985 = per-1000 quotes), prices
+                             # are rescaled by a power of 10 internally and outputs are returned in input units
+
+split:
+  train_frac: 0.6
+  calib_frac: 0.2            # test gets the remainder (newest slice)
+  min_rows_for_holdout: 200  # below this, use rolling-origin calibration (no test metrics)
+  rolling_folds: 4
+  bond_policy: drop_later    # drop_later | allow : a bond seen in an earlier split is removed from later ones
+  min_distinct_dates: 5      # fewer labelled dates => cross-sectional data: no time axis, so rows are split
+                             # by a deterministic hash of bond_id (no ordering to leak along)
+
+features:
+  tenor_bucket_edges: [0, 1, 3, 5, 10, 1000]   # years
+  # Comparable hierarchy, finest first. rating_bucket = rating letter grade without +/- modifier.
+  comparable_levels:
+    - [rating_bucket, tenor_bucket, sector]
+    - [rating_bucket, tenor_bucket]
+    - [rating_bucket]
+    - []
+  max_comparables: 50        # most recent N comparables used (point-in-time window)
+  recency_halflife_days: 180
+  market_window: 200         # most recent N labelled yields => market level proxy
+  min_comparables: 5
+  include_same_day: true     # comparables may use labels dated <= t of OTHER bonds (spec: "information dated
+                             # <= t"); a row's own label is always excluded. false => strictly < t.
+
+baseline:
+  enabled: true
+
+model:
+  target_space: spread       # spread | yield | log_price
+  quantiles: [0.025, 0.05, 0.10, 0.25, 0.5, 0.75, 0.90, 0.95, 0.975]
+  max_iter: 150
+  learning_rate: 0.06
+  max_leaf_nodes: 15
+  min_samples_leaf: 20
+  l2_regularization: 1.0
+  monotonic_rating: true     # worse rating => higher spread (ceteris paribus)
+  residual_over_baseline: true   # model learns a correction to the matrix baseline (chosen on validation seeds 300-304)
+
+conformal:
+  levels: [0.5, 0.8, 0.9, 0.95]
+  segment_levels:            # Mondrian hierarchy, finest first; [] = global
+    - [rating_bucket, tenor_bucket]
+    - [rating_bucket]
+    - []
+  min_segment_n: 30
+  shift_inflation: 1.0       # multiply qhat (>1 widens) as protection against time shift
+  aci_gamma: 0.01            # adaptive conformal step per feedback date (0 = off); chosen on validation
+                             # seeds 300-314 by mean 90% interval score over stable + shifted regimes
+                             # (python -m benchmarks.model_selection; see benchmarks/results/)
+  normalize: true            # locally-weighted CQR: scores divided by an evidence scale
+  evidence_count_weight: 1.0 # scale = 1 + w_c/sqrt(1+n_comps) + w_s*staleness/365
+  evidence_staleness_weight: 0.5
+  infinite_qhat_inflation: 2.0  # if k > n: use max score * this, flag low confidence
+
+uncertainty:
+  feature_percentile_bounds: [0.5, 99.5]
+  ood_features: [tenor_years, coupon, log_issue_size, staleness_days, rating_ord]
+  knn_k: 5
+  knn_threshold_quantile: 0.99
+  knn_max_reference: 4000
+  max_staleness_days: 365
+  ood_widen_factor: 1.5
+  medium_if_comparable_level_at_least: 1
+  fallback_yield_halfwidth: {"0.5": 0.01, "0.8": 0.02, "0.9": 0.03, "0.95": 0.04}
+  fallback_price_band: {"0.5": 0.10, "0.8": 0.20, "0.9": 0.30, "0.95": 0.40}
+
+synthetic:
+  n_bonds: 4000
+  n_unlabelled: 300
+  unlabelled_recent_frac: 0.25   # unlabelled bonds are drawn from the newest 25% of rows
+  start_date: "2021-01-01"
+  n_days: 1095
+  base_yield: 0.065
+  base_yield_vol: 0.0006     # daily random-walk step sd
+  noise_spread: 0.0035       # idiosyncratic yield noise sd for a freshly traded bond
+  staleness_noise_mult: 1.0  # noise sd *= 1 + mult * staleness/365
+  missing_rate: 0.03
+  regime_shift: false
+  shift_start_frac: 0.8
+  shift_spread_add: 0.006
+  shift_noise_mult: 1.6
+
+evaluation:
+  sample_coverage_tolerance: 0.07   # documented looser band for the (non-exchangeable) time-split sample
+  min_segment_report_n: 30

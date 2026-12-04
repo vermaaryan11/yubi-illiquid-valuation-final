@@ -1,0 +1,306 @@
+{
+  "aci_gamma": {
+    "grid": {
+      "0": {
+        "shift": {
+          "50": {
+            "coverage": 0.366783,
+            "width": 3.603754,
+            "winkler": 9.826761
+          },
+          "80": {
+            "coverage": 0.650181,
+            "width": 7.192511,
+            "winkler": 14.743802
+          },
+          "90": {
+            "coverage": 0.777774,
+            "width": 9.683215,
+            "winkler": 18.775234
+          },
+          "95": {
+            "coverage": 0.854918,
+            "width": 12.091891,
+            "winkler": 23.347621
+          }
+        },
+        "stable": {
+          "50": {
+            "coverage": 0.534534,
+            "width": 3.723551,
+            "winkler": 6.756016
+          },
+          "80": {
+            "coverage": 0.828145,
+            "width": 7.542861,
+            "winkler": 9.743915
+          },
+          "90": {
+            "coverage": 0.919546,
+            "width": 10.074268,
+            "winkler": 11.925186
+          },
+          "95": {
+            "coverage": 0.961634,
+            "width": 12.804,
+            "winkler": 14.463231
+          }
+        },
+        "winkler90_mean_over_regimes": 15.35021
+      },
+      "0.005": {
+        "shift": {
+          "50": {
+            "coverage": 0.413231,
+            "width": 4.122357,
+            "winkler": 9.725781
+          },
+          "80": {
+            "coverage": 0.711361,
+            "width": 8.141379,
+            "winkler": 14.216517
+          },
+          "90": {
+            "coverage": 0.844941,
+            "width": 11.452906,
+            "winkler": 17.609997
+          },
+          "95": {
+            "coverage": 0.912858,
+            "width": 14.594114,
+            "winkler": 21.093316
+          }
+        },
+        "stable": {
+          "50": {
+            "coverage": 0.515333,
+            "width": 3.599762,
+            "winkler": 6.737959
+          },
+          "80": {
+            "coverage": 0.820174,
+            "width": 7.443679,
+            "winkler": 9.744462
+          },
+          "90": {
+            "coverage": 0.911079,
+            "width": 9.804484,
+            "winkler": 11.859442
+          },
+          "95": {
+            "coverage": 0.955158,
+            "width": 12.322444,
+            "winkler": 14.295186
+          }
+        },
+        "winkler90_mean_over_regimes": 14.73472
+      },
+      "0.01": {
+        "shift": {
+          "50": {
+            "coverage": 0.444694,
+            "width": 4.437663,
+            "winkler": 9.694804
+          },
+          "80": {
+            "coverage": 0.75156,
+            "width": 8.939039,
+            "winkler": 14.041819
+          },
+          "90": {
+            "coverage": 0.872658,
+            "width": 12.417764,
+            "winkler": 17.393567
+          },
+          "95": {
+            "coverage": 0.932583,
+            "width": 15.96622,
+            "winkler": 20.794742
+          }
+        },
+        "stable": {
+          "50": {
+            "coverage": 0.515071,
+            "width": 3.596221,
+            "winkler": 6.727241
+          },
+          "80": {
+            "coverage": 0.82017,
+            "width": 7.43964,
+            "winkler": 9.734032
+          },
+          "90": {
+            "coverage": 0.910828,
+            "width": 9.793169,
+            "winkler": 11.868523
+          },
+          "95": {
+            "coverage": 0.953166,
+            "width": 12.310597,
+            "winkler": 14.30132
+          }
+        },
+        "winkler90_mean_over_regimes": 14.631045
+      },
+      "0.02": {
+        "shift": {
+          "50": {
+            "coverage": 0.477157,
+            "width": 4.770752,
+            "winkler": 9.678635
+          },
+          "80": {
+            "coverage": 0.782271,
+            "width": 9.641121,
+            "winkler": 13.998951
+          },
+          "90": {
+            "coverage": 0.890389,
+            "width": 13.274858,
+            "winkler": 17.464036
+          },
+          "95": {
+            "coverage": 0.944321,
+            "width": 17.004957,
+            "winkler": 21.220237
+          }
+        },
+        "stable": {
+          "50": {
+            "coverage": 0.51631,
+            "width": 3.623864,
+            "winkler": 6.727848
+          },
+          "80": {
+            "coverage": 0.819914,
+            "width": 7.502575,
+            "winkler": 9.734028
+          },
+          "90": {
+            "coverage": 0.911817,
+            "width": 9.867831,
+            "winkler": 11.887922
+          },
+          "95": {
+            "coverage": 0.954664,
+            "width": 12.683764,
+            "winkler": 14.486545
+          }
+        },
+        "winkler90_mean_over_regimes": 14.675979
+      },
+      "0.05": {
+        "shift": {
+          "50": {
+            "coverage": 0.502374,
+            "width": 5.112517,
+            "winkler": 9.687133
+          },
+          "80": {
+            "coverage": 0.801249,
+            "width": 10.076554,
+            "winkler": 14.05944
+          },
+          "90": {
+            "coverage": 0.900128,
+            "width": 14.067776,
+            "winkler": 17.893374
+          },
+          "95": {
+            "coverage": 0.951313,
+            "width": 18.707493,
+            "winkler": 22.004172
+          }
+        },
+        "stable": {
+          "50": {
+            "coverage": 0.517804,
+            "width": 3.679746,
+            "winkler": 6.737034
+          },
+          "80": {
+            "coverage": 0.820905,
+            "width": 7.555893,
+            "winkler": 9.75695
+          },
+          "90": {
+            "coverage": 0.912814,
+            "width": 10.044963,
+            "winkler": 12.016515
+          },
+          "95": {
+            "coverage": 0.957652,
+            "width": 12.93515,
+            "winkler": 14.542655
+          }
+        },
+        "winkler90_mean_over_regimes": 14.954945
+      },
+      "0.1": {
+        "shift": {
+          "50": {
+            "coverage": 0.512861,
+            "width": 5.260236,
+            "winkler": 9.69648
+          },
+          "80": {
+            "coverage": 0.807241,
+            "width": 10.929123,
+            "winkler": 14.720269
+          },
+          "90": {
+            "coverage": 0.908615,
+            "width": 15.903449,
+            "winkler": 19.390237
+          },
+          "95": {
+            "coverage": 0.960798,
+            "width": 20.571282,
+            "winkler": 23.385292
+          }
+        },
+        "stable": {
+          "50": {
+            "coverage": 0.516061,
+            "width": 3.741708,
+            "winkler": 6.757111
+          },
+          "80": {
+            "coverage": 0.818167,
+            "width": 7.656182,
+            "winkler": 9.933277
+          },
+          "90": {
+            "coverage": 0.911818,
+            "width": 10.518838,
+            "winkler": 12.448801
+          },
+          "95": {
+            "coverage": 0.959644,
+            "width": 14.290618,
+            "winkler": 15.820277
+          }
+        },
+        "winkler90_mean_over_regimes": 15.919519
+      }
+    },
+    "selected": "0.01"
+  },
+  "note": "SYNTHETIC validation seeds only",
+  "target": {
+    "residual=False": {
+      "baseline_mae": 2.490128,
+      "coverage_90": 0.909086,
+      "mae": 2.211054,
+      "mean_pinball": 0.546049,
+      "width_90": 10.448312
+    },
+    "residual=True": {
+      "baseline_mae": 2.490128,
+      "coverage_90": 0.911817,
+      "mae": 2.036064,
+      "mean_pinball": 0.51444,
+      "width_90": 9.867831
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "comparables_grouping": {
+    "after": 0.149585,
+    "before": 0.412645,
+    "speedup": 2.758609
+  },
+  "group_keys": {
+    "after": 0.015016,
+    "before": 0.124018,
+    "speedup": 8.259194
+  },
+  "note": "SYNTHETIC data; best of 3 runs; seconds",
+  "ood_reason_text": {
+    "after": 0.007175,
+    "before": 0.074307,
+    "speedup": 10.355743
+  },
+  "rating_normalisation": {
+    "after": 0.004928,
+    "before": 0.055078,
+    "speedup": 11.176708
+  },
+  "rows": 40000,
+  "yield_solver": {
+    "after": 0.203749,
+    "before": 3.477178,
+    "speedup": 17.065953
+  }
+}

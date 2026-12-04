@@ -1,0 +1,32 @@
+# Tool configuration only (ruff, mypy, pytest). Dependencies are pinned in requirements.lock.
+[project]
+name = "yubi-illiquid-valuation"
+version = "1.0.0"
+requires-python = "==3.11.*"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["outputs", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "BLE"]
+ignore = ["RUF001", "RUF002", "RUF003", "N803", "N806"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011"]
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["src"]
+ignore_missing_imports = true
+warn_unused_ignores = false
+check_untyped_defs = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+markers = ["slow: longer statistical tests (still part of make test)"]
+filterwarnings = ["error::FutureWarning:src.*", "ignore::DeprecationWarning:matplotlib.*"]

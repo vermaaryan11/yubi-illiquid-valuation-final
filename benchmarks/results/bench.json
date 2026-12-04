@@ -1,0 +1,701 @@
+{
+  "cprofile_top": [
+    "13500    3.167    0.000    3.176    0.000 D:\\yubi-venv\\Lib\\site-packages\\sklearn\\ensemble\\_hist_gradient_boosting\\predictor.py:45(predict)",
+    "37800    1.619    0.000    2.882    0.000 D:\\yubi-venv\\Lib\\site-packages\\sklearn\\ensemble\\_hist_gradient_boosting\\grower.py:472(split_next)",
+    "56287    0.754    0.000    0.805    0.000 D:\\yubi-venv\\Lib\\site-packages\\sklearn\\ensemble\\_hist_gradient_boosting\\grower.py:447(_compute_best_split_and_push)",
+    "40658    0.578    0.000    3.121    0.000 D:\\yubi-venv\\Lib\\site-packages\\numpy\\lib\\_function_base_impl.py:4738(_quantile)",
+    "78300/2700    0.442    0.000    0.442    0.000 D:\\yubi-venv\\Lib\\site-packages\\sklearn\\ensemble\\_hist_gradient_boosting\\grower.py:731(_fill_predictor_arrays)",
+    "272532    0.408    0.000    0.408    0.000 {method 'reduce' of 'numpy.ufunc' objects}",
+    "40658    0.370    0.000    0.382    0.000 D:\\yubi-venv\\Lib\\site-packages\\numpy\\lib\\_function_base_impl.py:4606(_lerp)",
+    "40658    0.340    0.000    0.805    0.000 D:\\yubi-venv\\Lib\\site-packages\\numpy\\lib\\_function_base_impl.py:4703(_get_indexes)",
+    "2700    0.322    0.000    4.379    0.002 D:\\yubi-venv\\Lib\\site-packages\\sklearn\\ensemble\\_hist_gradient_boosting\\gradient_boosting.py:65(_update_leaves_values)",
+    "51374    0.297    0.000    0.396    0.000 D:\\yubi-venv\\Lib\\site-packages\\numpy\\lib\\_arraysetops_impl.py:344(_unique1d)",
+    "1340    0.285    0.000    0.814    0.001 D:\\yubi-challenge-\\src\\features\\comparables.py:52(_vectorized_impl)",
+    "6144    0.231    0.000    0.906    0.000 D:\\yubi-challenge-\\src\\conformal\\mondrian.py:74(lookup)",
+    "21505    0.231    0.000    0.231    0.000 {method 'argsort' of 'numpy.ndarray' objects}",
+    "2700    0.203    0.000    0.280    0.000 D:\\yubi-venv\\Lib\\site-packages\\sklearn\\ensemble\\_hist_gradient_boosting\\grower.py:403(_initialize_root)",
+    "18    0.182    0.010    8.636    0.480 D:\\yubi-venv\\Lib\\site-packages\\sklearn\\ensemble\\_hist_gradient_boosting\\gradient_boosting.py:533(fit)"
+  ],
+  "hidden_truth": {
+    "by_flag": {
+      "high": {
+        "coverage_90": 0.899123,
+        "mean_width_90": 9.10665,
+        "n": 228
+      },
+      "low": {
+        "coverage_90": 0.96875,
+        "mean_width_90": 12.467946,
+        "n": 32
+      },
+      "medium": {
+        "coverage_90": 0.9,
+        "mean_width_90": 5.572603,
+        "n": 40
+      }
+    },
+    "coverage_50": 0.48,
+    "coverage_80": 0.796667,
+    "coverage_90": 0.906667,
+    "coverage_95": 0.95,
+    "mae": 2.082234,
+    "mean_width_50": 3.498373,
+    "mean_width_80": 6.881096,
+    "mean_width_90": 8.993982,
+    "mean_width_95": 10.70948,
+    "n": 300
+  },
+  "latency": {
+    "batch_1": {
+      "p50_s": 0.503013,
+      "p99_s": 1.245923,
+      "throughput_bonds_per_s": 1.98802
+    },
+    "batch_100": {
+      "p50_s": 0.510456,
+      "p99_s": 0.639559,
+      "throughput_bonds_per_s": 195.903328
+    },
+    "batch_1000": {
+      "p50_s": 1.39257,
+      "p99_s": 1.55259,
+      "throughput_bonds_per_s": 718.096756
+    }
+  },
+  "multi_seed": {
+    "crps_approx": {
+      "baseline": {
+        "max": 1.775037,
+        "mean": 1.268393,
+        "min": 1.152938,
+        "std": 0.18297
+      },
+      "model": {
+        "max": 1.572816,
+        "mean": 1.071844,
+        "min": 0.945774,
+        "std": 0.183004
+      }
+    },
+    "levels": {
+      "50": {
+        "baseline_coverage": {
+          "max": 0.579276,
+          "mean": 0.52502,
+          "min": 0.478207,
+          "std": 0.032051
+        },
+        "baseline_mean_width": {
+          "max": 6.842537,
+          "mean": 4.685123,
+          "min": 4.241408,
+          "std": 0.793695
+        },
+        "coverage": {
+          "max": 0.55181,
+          "mean": 0.50507,
+          "min": 0.467581,
+          "std": 0.028642
+        },
+        "mean_width": {
+          "max": 5.526334,
+          "mean": 3.786158,
+          "min": 3.263071,
+          "std": 0.661085
+        },
+        "winkler": {
+          "max": 10.222597,
+          "mean": 7.051289,
+          "min": 6.256341,
+          "std": 1.16936
+        }
+      },
+      "80": {
+        "baseline_coverage": {
+          "max": 0.856429,
+          "mean": 0.811906,
+          "min": 0.785803,
+          "std": 0.021112
+        },
+        "baseline_mean_width": {
+          "max": 13.51492,
+          "mean": 8.97063,
+          "min": 8.035101,
+          "std": 1.662658
+        },
+        "coverage": {
+          "max": 0.862672,
+          "mean": 0.810164,
+          "min": 0.781796,
+          "std": 0.023268
+        },
+        "mean_width": {
+          "max": 12.076707,
+          "mean": 7.524772,
+          "min": 6.387783,
+          "std": 1.661465
+        },
+        "winkler": {
+          "max": 14.684343,
+          "mean": 10.040448,
+          "min": 8.801545,
+          "std": 1.694026
+        }
+      },
+      "90": {
+        "baseline_coverage": {
+          "max": 0.930087,
+          "mean": 0.90832,
+          "min": 0.88404,
+          "std": 0.013976
+        },
+        "baseline_mean_width": {
+          "max": 18.281039,
+          "mean": 11.639686,
+          "min": 9.927948,
+          "std": 2.41797
+        },
+        "coverage": {
+          "max": 0.933833,
+          "mean": 0.908203,
+          "min": 0.886534,
+          "std": 0.01631
+        },
+        "mean_width": {
+          "max": 16.559063,
+          "mean": 10.15286,
+          "min": 8.582578,
+          "std": 2.339247
+        },
+        "winkler": {
+          "max": 18.546929,
+          "mean": 12.227291,
+          "min": 10.417524,
+          "std": 2.303849
+        }
+      },
+      "95": {
+        "baseline_coverage": {
+          "max": 0.962547,
+          "mean": 0.950357,
+          "min": 0.938979,
+          "std": 0.007695
+        },
+        "baseline_mean_width": {
+          "max": 22.294667,
+          "mean": 14.067663,
+          "min": 12.244915,
+          "std": 2.966717
+        },
+        "coverage": {
+          "max": 0.966292,
+          "mean": 0.955971,
+          "min": 0.94396,
+          "std": 0.00696
+        },
+        "mean_width": {
+          "max": 20.048358,
+          "mean": 12.461551,
+          "min": 10.595382,
+          "std": 2.803412
+        },
+        "winkler": {
+          "max": 21.504439,
+          "mean": 14.270905,
+          "min": 12.506829,
+          "std": 2.629385
+        }
+      }
+    },
+    "mae": {
+      "baseline": {
+        "max": 3.508273,
+        "mean": 2.60902,
+        "min": 2.370556,
+        "std": 0.329967
+      },
+      "model": {
+        "max": 3.17726,
+        "mean": 2.176586,
+        "min": 1.907718,
+        "std": 0.371078
+      }
+    },
+    "mean_pinball": {
+      "baseline": {
+        "max": 0.887518,
+        "mean": 0.634196,
+        "min": 0.576469,
+        "std": 0.091485
+      },
+      "model": {
+        "max": 0.786408,
+        "mean": 0.535922,
+        "min": 0.472887,
+        "std": 0.091502
+      }
+    },
+    "seeds": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109
+    ]
+  },
+  "note": "all benchmark data is SYNTHETIC",
+  "profile_comparables": {
+    "loop": 0.135829,
+    "rows": 4000,
+    "speedup": 4.471202,
+    "vectorized": 0.030379
+  },
+  "shift": {
+    "shift / ACI (default)": {
+      "50": {
+        "coverage": {
+          "max": 0.502494,
+          "mean": 0.452736,
+          "min": 0.4275,
+          "std": 0.034513
+        },
+        "mean_width": {
+          "max": 5.27347,
+          "mean": 4.82217,
+          "min": 4.21327,
+          "std": 0.525644
+        },
+        "winkler": {
+          "max": 11.390993,
+          "mean": 10.265584,
+          "min": 9.68236,
+          "std": 0.695517
+        }
+      },
+      "80": {
+        "coverage": {
+          "max": 0.793017,
+          "mean": 0.75654,
+          "min": 0.734082,
+          "std": 0.023928
+        },
+        "mean_width": {
+          "max": 10.755498,
+          "mean": 9.725322,
+          "min": 8.648399,
+          "std": 0.996827
+        },
+        "winkler": {
+          "max": 16.061422,
+          "mean": 14.693803,
+          "min": 13.636301,
+          "std": 0.896976
+        }
+      },
+      "90": {
+        "coverage": {
+          "max": 0.885287,
+          "mean": 0.868292,
+          "min": 0.852684,
+          "std": 0.012237
+        },
+        "mean_width": {
+          "max": 13.913249,
+          "mean": 13.07593,
+          "min": 12.150182,
+          "std": 0.836409
+        },
+        "winkler": {
+          "max": 19.010205,
+          "mean": 17.9668,
+          "min": 16.358461,
+          "std": 0.992616
+        }
+      },
+      "95": {
+        "coverage": {
+          "max": 0.947631,
+          "mean": 0.933646,
+          "min": 0.926342,
+          "std": 0.008187
+        },
+        "mean_width": {
+          "max": 18.414143,
+          "mean": 17.090539,
+          "min": 14.555512,
+          "std": 1.481247
+        },
+        "winkler": {
+          "max": 23.329896,
+          "mean": 21.710921,
+          "min": 19.122323,
+          "std": 1.574422
+        }
+      }
+    },
+    "shift / plain CQR": {
+      "50": {
+        "coverage": {
+          "max": 0.463171,
+          "mean": 0.380936,
+          "min": 0.329193,
+          "std": 0.051175
+        },
+        "mean_width": {
+          "max": 4.788029,
+          "mean": 3.949181,
+          "min": 3.467279,
+          "std": 0.537212
+        },
+        "winkler": {
+          "max": 11.573192,
+          "mean": 10.358088,
+          "min": 9.765734,
+          "std": 0.717491
+        }
+      },
+      "80": {
+        "coverage": {
+          "max": 0.737828,
+          "mean": 0.663544,
+          "min": 0.612422,
+          "std": 0.050171
+        },
+        "mean_width": {
+          "max": 8.980674,
+          "mean": 7.757102,
+          "min": 6.79438,
+          "std": 0.861271
+        },
+        "winkler": {
+          "max": 16.878537,
+          "mean": 15.246923,
+          "min": 14.326967,
+          "std": 0.975888
+        }
+      },
+      "90": {
+        "coverage": {
+          "max": 0.837703,
+          "mean": 0.793967,
+          "min": 0.757803,
+          "std": 0.032065
+        },
+        "mean_width": {
+          "max": 12.004426,
+          "mean": 10.534305,
+          "min": 9.11326,
+          "std": 1.187392
+        },
+        "winkler": {
+          "max": 20.124535,
+          "mean": 18.727999,
+          "min": 17.572448,
+          "std": 0.92423
+        }
+      },
+      "95": {
+        "coverage": {
+          "max": 0.912609,
+          "mean": 0.880767,
+          "min": 0.856429,
+          "std": 0.020758
+        },
+        "mean_width": {
+          "max": 15.384872,
+          "mean": 13.39979,
+          "min": 12.282175,
+          "std": 1.226991
+        },
+        "winkler": {
+          "max": 23.735392,
+          "mean": 22.296986,
+          "min": 20.205959,
+          "std": 1.401171
+        }
+      }
+    },
+    "shift / plain CQR + shift_inflation 1.3": {
+      "50": {
+        "coverage": {
+          "max": 0.489388,
+          "mean": 0.40164,
+          "min": 0.347826,
+          "std": 0.054359
+        },
+        "mean_width": {
+          "max": 5.326822,
+          "mean": 4.217429,
+          "min": 3.641619,
+          "std": 0.671103
+        },
+        "winkler": {
+          "max": 11.534171,
+          "mean": 10.330657,
+          "min": 9.709776,
+          "std": 0.718676
+        }
+      },
+      "80": {
+        "coverage": {
+          "max": 0.774032,
+          "mean": 0.688743,
+          "min": 0.631056,
+          "std": 0.057547
+        },
+        "mean_width": {
+          "max": 9.64432,
+          "mean": 8.228608,
+          "min": 7.248247,
+          "std": 0.963898
+        },
+        "winkler": {
+          "max": 16.712778,
+          "mean": 15.066724,
+          "min": 14.138624,
+          "std": 0.986881
+        }
+      },
+      "90": {
+        "coverage": {
+          "max": 0.861423,
+          "mean": 0.818159,
+          "min": 0.780275,
+          "std": 0.035272
+        },
+        "mean_width": {
+          "max": 12.842001,
+          "mean": 11.192477,
+          "min": 9.673625,
+          "std": 1.325533
+        },
+        "winkler": {
+          "max": 19.925937,
+          "mean": 18.358271,
+          "min": 17.28749,
+          "std": 0.962329
+        }
+      },
+      "95": {
+        "coverage": {
+          "max": 0.935081,
+          "mean": 0.897483,
+          "min": 0.868914,
+          "std": 0.024314
+        },
+        "mean_width": {
+          "max": 16.583917,
+          "mean": 14.302703,
+          "min": 13.285538,
+          "std": 1.343417
+        },
+        "winkler": {
+          "max": 23.168131,
+          "mean": 21.842185,
+          "min": 19.656519,
+          "std": 1.414208
+        }
+      }
+    },
+    "stable / ACI (default)": {
+      "50": {
+        "coverage": {
+          "max": 0.602996,
+          "mean": 0.532336,
+          "min": 0.481988,
+          "std": 0.053444
+        },
+        "mean_width": {
+          "max": 5.086559,
+          "mean": 4.155273,
+          "min": 3.320085,
+          "std": 0.690302
+        },
+        "winkler": {
+          "max": 8.159586,
+          "mean": 7.31552,
+          "min": 6.622417,
+          "std": 0.650805
+        }
+      },
+      "80": {
+        "coverage": {
+          "max": 0.876404,
+          "mean": 0.826142,
+          "min": 0.790262,
+          "std": 0.041033
+        },
+        "mean_width": {
+          "max": 9.79095,
+          "mean": 8.157177,
+          "min": 6.654625,
+          "std": 1.22815
+        },
+        "winkler": {
+          "max": 11.811217,
+          "mean": 10.488645,
+          "min": 9.642007,
+          "std": 0.891396
+        }
+      },
+      "90": {
+        "coverage": {
+          "max": 0.948878,
+          "mean": 0.913197,
+          "min": 0.877653,
+          "std": 0.030526
+        },
+        "mean_width": {
+          "max": 13.133335,
+          "mean": 10.793319,
+          "min": 8.610355,
+          "std": 1.838781
+        },
+        "winkler": {
+          "max": 14.443019,
+          "mean": 12.962494,
+          "min": 11.582783,
+          "std": 1.300464
+        }
+      },
+      "95": {
+        "coverage": {
+          "max": 0.973783,
+          "mean": 0.956098,
+          "min": 0.935081,
+          "std": 0.016286
+        },
+        "mean_width": {
+          "max": 15.358012,
+          "mean": 13.355284,
+          "min": 11.126408,
+          "std": 1.885768
+        },
+        "winkler": {
+          "max": 17.042614,
+          "mean": 15.447049,
+          "min": 13.826123,
+          "std": 1.450896
+        }
+      }
+    },
+    "stable / plain CQR": {
+      "50": {
+        "coverage": {
+          "max": 0.6804,
+          "mean": 0.537086,
+          "min": 0.4825,
+          "std": 0.082207
+        },
+        "mean_width": {
+          "max": 5.523708,
+          "mean": 4.238117,
+          "min": 3.451715,
+          "std": 0.864635
+        },
+        "winkler": {
+          "max": 8.064971,
+          "mean": 7.359017,
+          "min": 6.61668,
+          "std": 0.610695
+        }
+      },
+      "80": {
+        "coverage": {
+          "max": 0.93633,
+          "mean": 0.829647,
+          "min": 0.77875,
+          "std": 0.062127
+        },
+        "mean_width": {
+          "max": 10.811664,
+          "mean": 8.306686,
+          "min": 6.744061,
+          "std": 1.608543
+        },
+        "winkler": {
+          "max": 11.657911,
+          "mean": 10.666272,
+          "min": 9.616758,
+          "std": 0.988813
+        }
+      },
+      "90": {
+        "coverage": {
+          "max": 0.973783,
+          "mean": 0.924181,
+          "min": 0.89638,
+          "std": 0.032082
+        },
+        "mean_width": {
+          "max": 14.640523,
+          "mean": 11.404193,
+          "min": 8.973365,
+          "std": 2.278423
+        },
+        "winkler": {
+          "max": 15.337452,
+          "mean": 13.252862,
+          "min": 11.543105,
+          "std": 1.639739
+        }
+      },
+      "95": {
+        "coverage": {
+          "max": 0.987516,
+          "mean": 0.964838,
+          "min": 0.946317,
+          "std": 0.016085
+        },
+        "mean_width": {
+          "max": 18.874983,
+          "mean": 14.412649,
+          "min": 11.920643,
+          "std": 2.732989
+        },
+        "winkler": {
+          "max": 19.561678,
+          "mean": 16.051926,
+          "min": 14.139507,
+          "std": 2.18155
+        }
+      }
+    }
+  },
+  "stress_10x": {
+    "rows": 40000,
+    "rows_per_s": 685.391985,
+    "seconds": 58.360764,
+    "timings": {
+      "evaluate.aci": 0.889236,
+      "evaluate.calibrate": 8.518269,
+      "evaluate.fallback": 0.005416,
+      "evaluate.features_score": 1.258382,
+      "evaluate.features_train": 1.391562,
+      "evaluate.model_fit": 5.381934,
+      "evaluate.ood": 0.049135,
+      "evaluate.ood_fit": 0.040897,
+      "evaluate.predict_baseline": 0.015818,
+      "evaluate.predict_model": 7.898984,
+      "evaluate_total": 34.234635,
+      "load_validate": 0.581958,
+      "predict.aci": 0.573892,
+      "predict.calibrate": 10.300666,
+      "predict.fallback": 0.001976,
+      "predict.features_score": 0.909168,
+      "predict.features_train": 1.83365,
+      "predict.model_fit": 6.083062,
+      "predict.ood": 0.01947,
+      "predict.ood_fit": 0.041799,
+      "predict.predict_baseline": 0.007625,
+      "predict.predict_model": 2.907267,
+      "predict_total": 22.772513,
+      "total": 58.342748
+    }
+  }
+}

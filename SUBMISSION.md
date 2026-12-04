@@ -1,6 +1,6 @@
 # Problem 2: Illiquid Asset Valuation & Uncertainty Calibration
 
-**Candidate Name:** Aryan Verma · **Institution & Roll:** Vellore Institute of Technology (VIT), Chennai | 23BCE1562 · **GitHub:** https://github.com/vermaaryan11/yubi-challenge- · **Target Commit:** ⟦SHA⟧
+**Candidate Name:** Aryan Verma · **Institution & Roll:** Vellore Institute of Technology (VIT), Chennai | 23BCE1562 · **GitHub:** https://github.com/vermaaryan11/yubi-challenge- · **Target Commit:** d4c2d17bd2cfe2040ee15d3abdceca5ca26b2514
 
 ## 1. Problem Definition
 Price rarely-traded bonds: a point estimate plus nested 50/80/90/95% intervals that cover honestly on *later, unseen* bonds, even after regime shifts, and widen for unusual or data-poor bonds.
@@ -43,7 +43,7 @@ flowchart LR
 **Edge cases:** empty files, missing columns, one bond, single-date cross-sections, all-NaN columns, unseen categories, conflicting duplicates, renamed headers, unit changes, 10× input. 89 seeded tests (45–95 s).
 
 ## 6. Empirical Benchmarks & Performance Metrics
-SYNTHETIC data; Windows 11, 16 logical CPUs, Python 3.11.4. No local Docker: GitHub Actions cold-builds the image, runs `make run`/`make test` and a fresh-clone check on every push.
+SYNTHETIC data; Windows 11 laptop, Python 3.11.4. CI (ubuntu-24.04): cold Docker build + `make run` 34 s, tests 33 s, fresh-clone check passes.
 
 | Coverage | 50% | 80% | 90% | 95% |
 |---|---|---|---|---|

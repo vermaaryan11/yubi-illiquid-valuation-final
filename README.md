@@ -1,6 +1,7 @@
 **Run:** `make run` (builds the pinned Docker image, prices the sample, writes `outputs/`)
-**Test:** `make test` (87 unit, invariant and edge-case tests, ~45–70 s)
-**Runtime:** ~10 s end to end on a laptop once the image is built; the cache-cold `docker build` + run is timed by CI on every push
+**Test:** `make test` (89 unit, invariant and edge-case tests, ~35 s on CI)
+**Runtime:** 34 s for a cache-cold `docker build` + run on GitHub Actions (ubuntu-24.04); ~10 s once built
+[![ci](https://github.com/vermaaryan11/yubi-challenge-/actions/workflows/ci.yml/badge.svg)](https://github.com/vermaaryan11/yubi-challenge-/actions/workflows/ci.yml)
 **Outputs:** `outputs/predictions.csv`, `eval_predictions.csv`, `metrics.json`, `calibration.png`, `diagnostics.csv`
 **Prerequisites:** Docker + GNU make only (no network at runtime, no API keys). Without Docker, `make run` falls back to the local `python` (3.11).
 

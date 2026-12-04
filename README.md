@@ -1,13 +1,14 @@
 **Run:** `make run` (builds the pinned Docker image, prices the sample, writes `outputs/`)
 **Test:** `make test` (89 unit, invariant and edge-case tests, ~35 s on CI)
 **Runtime:** 34 s for a cache-cold `docker build` + run on GitHub Actions (ubuntu-24.04); ~10 s once built
-[![ci](https://github.com/vermaaryan11/yubi-challenge-/actions/workflows/ci.yml/badge.svg)](https://github.com/vermaaryan11/yubi-challenge-/actions/workflows/ci.yml)
 **Outputs:** `outputs/predictions.csv`, `eval_predictions.csv`, `metrics.json`, `calibration.png`, `diagnostics.csv`
 **Prerequisites:** Docker + GNU make only (no network at runtime, no API keys). Without Docker, `make run` falls back to the local `python` (3.11).
 
 ---
 
 # Illiquid Asset Valuation & Uncertainty Calibration (Problem 2)
+
+[![ci](https://github.com/vermaaryan11/yubi-challenge-/actions/workflows/ci.yml/badge.svg)](https://github.com/vermaaryan11/yubi-challenge-/actions/workflows/ci.yml)
 
 This is an inference engine that prices bonds that rarely trade. For each bond it outputs a
 **point price** and **50/80/90/95 % prediction intervals**. The intervals are calibrated by

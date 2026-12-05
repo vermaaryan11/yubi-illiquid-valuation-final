@@ -24,11 +24,6 @@ from src.config import AppConfig
 from src.features.comparables import pit_group_stats
 from src.pricing import yield_from_price
 
-NUMERIC_FEATURES = [
-    "rating_ord", "tenor_years", "coupon", "log_issue_size", "staleness_days",
-    "market_level", "comp_count", "comp_spread_fine", "comp_spread", "comp_level",
-    "coupon_was_missing", "issue_size_was_missing", "staleness_was_missing", "rating_was_missing",
-]
 _IMPUTED = {
     "coupon": "coupon_was_missing",
     "log_issue_size": "issue_size_was_missing",
@@ -197,5 +192,5 @@ class FeatureBuilder:
         return [f"{c}_code" for c in self.cfg.data.categorical]
 
     def feature_columns(self) -> list[str]:
-        """Ordered model feature names."""
-        return NUMERIC_FEATURES + self.categorical_columns()
+        """Ordered model feature names: ``model.features`` then the categorical codes."""
+        return [*self.cfg.model.features, *self.categorical_columns()]

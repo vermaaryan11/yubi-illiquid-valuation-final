@@ -336,3 +336,19 @@ def test_prices_within_undiscounted_cashflows(evaluated: Evaluated) -> None:
         cap = cfg.pricing.face_value * (1 + p["coupon"] / (100.0 * f) * np.ceil(p["tenor_years"] * f))
         for col in ["point", *[c for c in p.columns if c.startswith(("lo_", "hi_"))]]:
             assert (p[col] <= cap + 1e-9).all(), col
+
+
+def test_feature_list_is_config_driven(tmp_path: Path) -> None:
+    """Rating can be dropped from the model with a config change only; unknown names are refused."""
+    feats = [f for f in fast_cfg().model.features if f not in ("rating_ord", "rating_was_missing")]
+    cfg = fast_cfg(**{"model.features": feats})
+    res = evaluate(cfg, static_of(cfg, synth(cfg, n=900, seed=4)))
+    assert res.engine is not None and res.engine.fitted.model is not None
+    assert "rating_ord" not in res.engine.fitted.model.features
+    assert res.truth is not None and np.isfinite(res.predictions["point"]).all()
+    try:
+        fast_cfg(**{"model.features": ["rating_ord", "not_a_feature"]})
+    except ValueError as exc:
+        assert "not_a_feature" in str(exc)
+    else:
+        raise AssertionError("unknown feature name accepted")

@@ -85,6 +85,11 @@ baseline:
 
 model:
   target_space: spread       # spread | yield | log_price
+  # Numeric features fed to the quantile model (categorical codes from data.categorical are added).
+  # Drop one by deleting it here, e.g. remove rating_ord + rating_was_missing to price without rating.
+  features: [rating_ord, tenor_years, coupon, log_issue_size, staleness_days,
+             market_level, comp_count, comp_spread_fine, comp_spread, comp_level,
+             coupon_was_missing, issue_size_was_missing, staleness_was_missing, rating_was_missing]
   quantiles: [0.025, 0.05, 0.10, 0.25, 0.5, 0.75, 0.90, 0.95, 0.975]
   max_iter: 150
   learning_rate: 0.06

@@ -14,6 +14,13 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+#: Every numeric model feature the feature builder can produce; ``model.features`` picks a subset.
+AVAILABLE_NUMERIC_FEATURES = (
+    "rating_ord", "tenor_years", "coupon", "log_issue_size", "staleness_days",
+    "market_level", "comp_count", "comp_spread_fine", "comp_spread", "comp_level",
+    "coupon_was_missing", "issue_size_was_missing", "staleness_was_missing", "rating_was_missing",
+)
+
 
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -134,6 +141,7 @@ class BaselineConfig(_Strict):
 
 class ModelConfig(_Strict):
     target_space: Literal["spread", "yield", "log_price"]
+    features: list[str] = Field(min_length=1)
     quantiles: list[float] = Field(min_length=3)
     max_iter: int = Field(ge=1)
     learning_rate: float = Field(gt=0, le=1)
@@ -142,6 +150,17 @@ class ModelConfig(_Strict):
     l2_regularization: float = Field(ge=0)
     monotonic_rating: bool
     residual_over_baseline: bool
+
+    @field_validator("features")
+    @classmethod
+    def _features(cls, v: list[str]) -> list[str]:
+        unknown = [f for f in v if f not in AVAILABLE_NUMERIC_FEATURES]
+        if unknown:
+            raise ValueError(f"model.features has unknown names {unknown}; "
+                             f"choose from {list(AVAILABLE_NUMERIC_FEATURES)}")
+        if len(set(v)) != len(v):
+            raise ValueError("model.features must not repeat a name")
+        return v
 
     @field_validator("quantiles")
     @classmethod

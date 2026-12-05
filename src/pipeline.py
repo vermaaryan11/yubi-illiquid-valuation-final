@@ -395,6 +395,7 @@ def predict_rows(eng: Engine, score_static: pd.DataFrame, history_static: pd.Dat
     out["own_last_age_days"] = c.own.age_days
     out["coupon"] = x["coupon"].to_numpy()
     out["tenor_years"] = x["tenor_years"].to_numpy()
+    out["as_of_date"] = pd.to_datetime(x["as_of"], errors="coerce").dt.strftime("%Y-%m-%d").to_numpy()
     # Duration-free width: the 90%-or-nearest interval expressed in yield basis points.
     lv_w = min(levels, key=lambda lv: abs(lv - 0.9))
     y_lo = yield_from_price(bounds[lv_w][1], x["coupon"], x["tenor_years"], cfg.pricing)

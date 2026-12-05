@@ -21,9 +21,10 @@ def calibration_plot(
     preds: pd.DataFrame,
     path: str | Path,
     title: str,
+    pit: list[dict[str, float]] | None = None,
 ) -> None:
-    """Reliability diagram (nominal vs empirical) and interval width vs comparables count."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4.2))
+    """Reliability diagram, interval width vs comparables count, and a PIT histogram."""
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(15, 4.2))
     nom = np.array([p for p, _ in model_pairs])
     grid = np.linspace(min(nom.min(), 0.4), 1.0, 50)
     band = np.array([binomial_halfwidth(g, n) for g in grid])
@@ -48,6 +49,15 @@ def calibration_plot(
         ax2.set(xlabel="finest-level comparables (point-in-time)", ylabel="~90% interval width (yield bp)",
                 title="Width vs evidence (duration-free)")
         ax2.legend(fontsize=8)
+    if pit:
+        lo = np.array([b["lo"] for b in pit])
+        width = np.array([b["hi"] - b["lo"] for b in pit])
+        dens = np.array([b["observed"] for b in pit]) / width
+        ax3.bar(lo, dens, width=width, align="edge", color="#2a6fdb", alpha=0.7, edgecolor="white", label="held-out")
+        ax3.axhline(1.0, color="0.4", ls="--", lw=1, label="calibrated (flat)")
+        ax3.set(xlabel="PIT (predicted quantile of the true price)", ylabel="density (observed / expected)",
+                title="PIT histogram on the quantile grid", xlim=(0, 1))
+        ax3.legend(fontsize=8)
     fig.tight_layout()
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=110, metadata={"Software": None})

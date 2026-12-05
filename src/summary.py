@@ -30,11 +30,23 @@ def print_summary(metrics: dict[str, Any], out_dir: str) -> None:
         mb = ev.get("baseline", {})
         print(f"MAE model={_fmt(ev['model']['mae'])} baseline={_fmt(mb.get('mae', '-'))} | "
               f"mean pinball model={_fmt(ev['model']['mean_pinball'])} baseline={_fmt(mb.get('mean_pinball', '-'))}")
+        bp = ev.get("error_bp", {})
+        if "mae_bp" in bp.get("model", {}):
+            b_bp = bp.get("baseline", {}).get("mae_bp")
+            print(f"MAE (yield bp) model={bp['model']['mae_bp']:.1f} "
+                  f"baseline={'-' if b_bp is None else f'{b_bp:.1f}'}")
+        lt = ev.get("last_trade", {})
+        if lt.get("n"):
+            print(f"own earlier trade: n={lt['n']} MAE naive last price={_fmt(lt['mae_naive_last_price'])} "
+                  f"model only={_fmt(lt['mae_model_only'])} final={_fmt(lt['mae_final'])}")
     elif ev:
         print(f"-- held-out evaluation: {ev.get('note')}")
     pr = metrics.get("prediction")
     if pr:
         print(f"-- prediction: {pr['note']}  methods={pr['method_counts']} flags={pr['flag_counts']}")
+    for s in metrics.get("stress", {}).get("shocks", []):
+        print(f"rate shock {s['shift_bp']:+g}bp: priced bonds {s['portfolio_value_change_pct']:+.2f}% "
+              f"(duration estimate {s['duration_estimate_pct']:+.2f}%)")
     t = metrics.get("timings_seconds", {})
     print(f"total time {t.get('total', 0):.2f}s")
     print("=" * 72)

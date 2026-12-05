@@ -237,6 +237,18 @@ class LastTradeConfig(_Strict):
 class EvaluationConfig(_Strict):
     sample_coverage_tolerance: float = Field(gt=0, lt=1)
     min_segment_report_n: int = Field(ge=1)
+    staleness_buckets_days: list[float] = Field(min_length=1)
+    period: Literal["M", "Q", "Y"]
+    bootstrap_resamples: int = Field(ge=0)
+    bootstrap_ci: float = Field(gt=0, lt=1)
+    rate_shocks_bp: list[float]
+
+    @field_validator("staleness_buckets_days")
+    @classmethod
+    def _increasing(cls, v: list[float]) -> list[float]:
+        if any(b <= a for a, b in pairwise(v)):
+            raise ValueError("evaluation.staleness_buckets_days must be strictly increasing")
+        return v
 
 
 class AppConfig(_Strict):

@@ -155,3 +155,8 @@ synthetic:
 evaluation:
   sample_coverage_tolerance: 0.07   # documented looser band for the (non-exchangeable) time-split sample
   min_segment_report_n: 30
+  staleness_buckets_days: [7, 30, 90, 180]   # coverage report buckets: <=7, 8-30, 31-90, 91-180, >180 days
+  period: M                  # coverage-by-time report: M (month) | Q (quarter) | Y (year)
+  bootstrap_resamples: 2000  # seeded (config seed) bootstrap of the held-out rows; 0 = off
+  bootstrap_ci: 0.95
+  rate_shocks_bp: [-100, 100, 150]   # parallel yield shocks applied to the priced bonds (metrics.json "stress")

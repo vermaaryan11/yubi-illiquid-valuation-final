@@ -11,9 +11,18 @@ import pandas as pd
 
 from src.config import AppConfig
 from src.data.loader import load
+from src.evaluation.breakdown import (
+    bootstrap_report,
+    coverage_by_period,
+    coverage_by_staleness,
+    last_trade_report,
+    pit_bins,
+    yield_errors_bp,
+)
 from src.evaluation.calibration import binomial_halfwidth, coverage_by_group, reliability
 from src.evaluation.metrics import interval_report, segment_coverage
 from src.evaluation.plots import calibration_plot
+from src.evaluation.stress import rate_shock
 from src.features.builders import FeatureBuilder
 from src.io.writer import output_columns, write_json, write_predictions
 from src.pipeline import RunResult, evaluate, predict
@@ -26,7 +35,7 @@ def baseline_view(preds: pd.DataFrame) -> pd.DataFrame:
     cols = {c: c[2:] for c in preds.columns if c.startswith("b_")}
     cols["baseline_point"] = "point"
     view = preds[list(cols)].rename(columns=cols)
-    keep = ["rating_bucket", "tenor_bucket", "comp_count"]
+    keep = ["rating_bucket", "tenor_bucket", "comp_count", "coupon", "tenor_years"]
     return pd.concat([view, preds[keep]], axis=1)
 
 
@@ -49,6 +58,15 @@ def evaluation_metrics(res: RunResult, cfg: AppConfig) -> dict[str, object]:
     out["by_confidence_flag"] = coverage_by_group(y, p, "confidence_flag", cfg)
     out["by_method"] = coverage_by_group(y, p, "method", cfg)
     out["binomial_3se_halfwidth"] = {f"{lv:g}": binomial_halfwidth(lv, len(y)) for lv in cfg.conformal.levels}
+    err_bp = {"model": yield_errors_bp(y, p, cfg)}
+    if has_b.any():
+        err_bp["baseline"] = yield_errors_bp(y[has_b], b[has_b].reset_index(drop=True), cfg)
+    out["error_bp"] = err_bp
+    out["by_staleness"] = coverage_by_staleness(y, p, cfg)
+    out["by_period"] = coverage_by_period(y, p, cfg)
+    out["bootstrap"] = bootstrap_report(y, p, b["point"].to_numpy(np.float64), cfg)
+    out["pit_bins"] = pit_bins(y, p, cfg)
+    out["last_trade"] = last_trade_report(y, p, cfg)
     if res.engine is not None:
         out["calibration_mode"] = res.engine.calibration_mode
         out["n_calibration"] = res.engine.n_calibration
@@ -98,7 +116,7 @@ def run(cfg: AppConfig, input_path: str | Path, out_dir: str | Path, mode: str =
                 reliability(ev.truth, ev.predictions, cfg),
                 reliability(ev.truth[ok], bview[ok], cfg) if ok.any() else None,
                 len(ev.truth), ev.predictions, out / "calibration.png",
-                f"Held-out calibration (n={len(ev.truth)})",
+                f"Held-out calibration (n={len(ev.truth)})", pit_bins(ev.truth, ev.predictions, cfg),
             )
         else:
             metrics["evaluation"] = {"note": ev.note}
@@ -121,6 +139,8 @@ def run(cfg: AppConfig, input_path: str | Path, out_dir: str | Path, mode: str =
             "method_counts": _counts(preds, "method"),
             "flag_counts": _counts(preds, "confidence_flag"),
         }
+        if len(pr.predictions):
+            metrics["stress"] = rate_shock(pr.predictions, cfg)
     total = time.perf_counter() - t_start
     timings["total"] = total
     metrics["timings_seconds"] = timings

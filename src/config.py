@@ -69,6 +69,7 @@ class DataConfig(_Strict):
 class PricingConfig(_Strict):
     face_value: float = Field(gt=0)
     coupon_frequency: int = Field(ge=1, le=12)
+    price_convention: Literal["dirty", "clean"]
     min_tenor_years: float = Field(gt=0)
     max_tenor_years: float = Field(gt=0)
     yield_bounds: tuple[float, float]

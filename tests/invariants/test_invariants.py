@@ -326,3 +326,13 @@ def test_config_driven(evaluated: Evaluated, tmp_path: Path) -> None:
         text = f.read_text(encoding="utf-8")
         for pat in forbidden:
             assert not pat.search(text), f"{f.name} contains sample-specific literal {pat.pattern}"
+
+
+def test_prices_within_undiscounted_cashflows(evaluated: Evaluated) -> None:
+    """No output price (point or any bound) exceeds face + every remaining coupon, undiscounted."""
+    cfg = evaluated.cfg
+    f = cfg.pricing.coupon_frequency
+    for p in (evaluated.eval.predictions, evaluated.pred.predictions):
+        cap = cfg.pricing.face_value * (1 + p["coupon"] / (100.0 * f) * np.ceil(p["tenor_years"] * f))
+        for col in ["point", *[c for c in p.columns if c.startswith(("lo_", "hi_"))]]:
+            assert (p[col] <= cap + 1e-9).all(), col

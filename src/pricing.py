@@ -5,7 +5,10 @@ Conventions (documented assumptions, see SUBMISSION.md):
   last coupon + face at ``tenor`` years. Coupon dates are counted back from maturity in
   steps of ``1/freq``; only strictly future dates (t > 0) are paid.
 * Discounting is periodic compounding: ``df(t) = (1 + y/freq) ** (-freq * t)``.
-* Prices are full (dirty) prices per ``face``; accrued interest is not split out.
+* ``pricing.price_convention``: ``dirty`` (default) = full price per ``face``; ``clean`` = full
+  price minus accrued interest. Accrued = coupon per period x elapsed fraction of the current
+  period, with year fractions Actual/365.25 (from the maturity date) -- no business-day calendar
+  or ACT/ACT, 30/360 day counts. Accrued does not depend on yield, so monotonicity is kept.
 
 Closed form used in production (r = y/f, T = tenor, K = ceil(f*T) remaining coupons)::
 
@@ -16,7 +19,9 @@ stays exact as r -> 0 (limit K). This is O(1) per bond instead of O(f*T) for the
 cash-flow sum (kept as :func:`price_from_yield_cashflows`, the tested reference).
 
 Because every cash flow is non-negative, price is strictly decreasing in yield, which is
-what makes "higher yield => lower price" hold by construction everywhere downstream.
+what makes "higher yield => lower price" hold by construction everywhere downstream. For yields
+>= 0 no price exceeds the undiscounted sum of the remaining cash flows (tested); the configured
+lower yield bound may be negative, where that bound does not apply.
 """
 
 from __future__ import annotations
@@ -44,6 +49,25 @@ def _clean_inputs(y: object, coupon_pct: object, tenor: object, cfg: PricingConf
     return [yv, cv, tv]
 
 
+def accrued_interest(coupon_pct: object, tenor: object, cfg: PricingConfig) -> FloatArr:
+    """Accrued interest per ``face`` since the last coupon date (0 on a coupon date).
+
+    Coupon dates are counted back from maturity in ``1/freq`` steps, so the elapsed fraction of
+    the current period is ``ceil(f*T) - f*T``.
+    """
+    _, cv, tv = _clean_inputs(0.0, coupon_pct, tenor, cfg)
+    f = float(cfg.coupon_frequency)
+    elapsed = np.ceil(tv * f) - tv * f
+    return cfg.face_value * cv / (100.0 * f) * elapsed
+
+
+def _convention(full: FloatArr, coupon_pct: object, tenor: object, cfg: PricingConfig) -> FloatArr:
+    """Full price -> configured quote convention, floored at ``min_price``."""
+    if cfg.price_convention == "clean":
+        full = full - accrued_interest(coupon_pct, tenor, cfg)
+    return np.maximum(full, cfg.min_price)
+
+
 def price_from_yield(y: object, coupon_pct: object, tenor: object, cfg: PricingConfig) -> FloatArr:
     """Full price per ``cfg.face_value`` for yield ``y`` (decimal), coupon (%), tenor (years).
 
@@ -60,7 +84,7 @@ def price_from_yield(y: object, coupon_pct: object, tenor: object, cfg: PricingC
     annuity = np.where(r == 0.0, n_cpn, np.expm1(n_cpn * log_g) / safe_r)
     discount = np.exp(-f * tv * log_g)
     price = cfg.face_value * discount * (1.0 + cv / (100.0 * f) * annuity)
-    return np.maximum(price, cfg.min_price)
+    return _convention(price, cv, tv, cfg)
 
 
 def price_from_yield_cashflows(y: object, coupon_pct: object, tenor: object, cfg: PricingConfig) -> FloatArr:
@@ -78,7 +102,7 @@ def price_from_yield_cashflows(y: object, coupon_pct: object, tenor: object, cfg
     df = np.exp(-f * np.where(paid, times, 0.0) * log_base)
     coupons = (cv / 100.0 * cfg.face_value / f)[:, None] * np.where(paid, df, 0.0)
     redemption = cfg.face_value * np.exp(-f * tv * np.log1p(yv / f))
-    return np.maximum(coupons.sum(axis=1) + redemption, cfg.min_price)
+    return _convention(coupons.sum(axis=1) + redemption, cv, tv, cfg)
 
 
 def yield_from_price(price: object, coupon_pct: object, tenor: object, cfg: PricingConfig) -> FloatArr:

@@ -8,7 +8,8 @@ data:
   id_col: bond_id
   date_col: as_of_date
   maturity_col: maturity_date
-  target_col: price          # observed clean price per 100 face; blank => bond to be priced
+  target_col: price          # observed price per 100 face in pricing.price_convention (default: full/dirty);
+                             # blank => bond to be priced. Set pricing.price_convention: clean for clean quotes.
   rating_col: rating
   coupon_col: coupon         # annual coupon rate, percent (e.g. 8.25)
   optional_numeric: [issue_size, days_since_last_trade]
@@ -45,6 +46,7 @@ data:
 pricing:
   face_value: 100.0
   coupon_frequency: 1        # payments per year (bullet bond, annual by default)
+  price_convention: dirty    # dirty (full) | clean (full - accrued interest, Actual/365.25 fractions)
   min_tenor_years: 0.0027    # ~1 day; past/zero maturities are clipped here and flagged OOD
   max_tenor_years: 40.0      # longer maturities are clipped and flagged OOD
   yield_bounds: [-0.02, 1.0] # decimal yields; solver + outputs are clipped to this range

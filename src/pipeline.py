@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import logging
 import math
-import time
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -31,79 +30,19 @@ from src.baseline.matrix import baseline_target
 from src.config import AppConfig, level_label
 from src.conformal.aci import AlphaPath, aci_path
 from src.conformal.cqr import cqr_interval, cqr_scores
+from src.conformal.intervals import evidence_scale, level_bounds, nest, q_index, segment_keys
 from src.conformal.mondrian import MondrianCalibrator
 from src.data.split import SplitError, cross_sectional_split, rolling_origin_folds, time_split
-from src.features.builders import FeatureBuilder, _group_keys, is_cross_sectional
+from src.features.builders import FeatureBuilder, is_cross_sectional
 from src.model.quantile import QuantileModel
 from src.model.target import is_decreasing, to_price, to_target
 from src.pricing import yield_from_price
+from src.timing import Timer
 from src.uncertainty.fallback import fallback_prices, guarded
 from src.uncertainty.ood import OODDetector, widen
 
 FloatArr = NDArray[np.float64]
 log = logging.getLogger(__name__)
-
-
-# ----------------------------------------------------------------------------------------
-# helpers
-# ----------------------------------------------------------------------------------------
-def evidence_scale(x: pd.DataFrame, cfg: AppConfig) -> FloatArr:
-    """Locally-weighted CQR scale: grows with fewer comparables and more staleness."""
-    c = cfg.conformal
-    if not c.normalize:
-        return np.ones(len(x))
-    n = x["comp_count"].to_numpy(np.float64)
-    st = np.clip(x["staleness_days"].to_numpy(np.float64), 0, None)
-    return 1.0 + c.evidence_count_weight / np.sqrt(1.0 + n) + c.evidence_staleness_weight * st / 365.0
-
-
-def segment_keys(x: pd.DataFrame, cfg: AppConfig) -> list[NDArray[np.str_]]:
-    """Mondrian segment keys at each configured hierarchy level (finest first)."""
-    return [_group_keys(x, cols) for cols in cfg.conformal.segment_levels]
-
-
-def _q_index(quantiles: list[float], q: float) -> int:
-    return int(np.argmin(np.abs(np.asarray(quantiles) - q)))
-
-
-def _level_bounds(qp: FloatArr, quantiles: list[float], level: float) -> tuple[FloatArr, FloatArr]:
-    a = (1.0 - level) / 2.0
-    return qp[:, _q_index(quantiles, a)], qp[:, _q_index(quantiles, 1.0 - a)]
-
-
-def nest(point: FloatArr, bounds: dict[float, tuple[FloatArr, FloatArr]]) -> dict[float, tuple[FloatArr, FloatArr]]:
-    """Enforce lo_95 <= ... <= lo_50 <= point <= hi_50 <= ... <= hi_95 by outward clipping."""
-    out: dict[float, tuple[FloatArr, FloatArr]] = {}
-    lo_prev, hi_prev = point, point
-    for lv in sorted(bounds):
-        lo, hi = bounds[lv]
-        lo_prev = np.minimum(lo, lo_prev)
-        hi_prev = np.maximum(hi, hi_prev)
-        out[lv] = (lo_prev, hi_prev)
-    return out
-
-
-class Timer:
-    """Accumulates wall-clock seconds per named stage (perf_counter)."""
-
-    def __init__(self) -> None:
-        self.seconds: dict[str, float] = {}
-
-    def stage(self, name: str) -> _Stage:
-        """Context manager timing one stage."""
-        return _Stage(self, name)
-
-
-class _Stage:
-    def __init__(self, timer: Timer, name: str) -> None:
-        self.timer, self.name = timer, name
-
-    def __enter__(self) -> None:
-        self.t0 = time.perf_counter()
-
-    def __exit__(self, *exc: object) -> None:
-        dt = time.perf_counter() - self.t0
-        self.timer.seconds[self.name] = self.timer.seconds.get(self.name, 0.0) + dt
 
 
 # ----------------------------------------------------------------------------------------
@@ -186,7 +125,7 @@ def _calibration_scores(
     qp = model_quantiles(fitted.model, xc, cfg)
     for lv in cfg.conformal.levels:
         if qp is not None and fitted.model is not None:
-            lo, hi = _level_bounds(qp, fitted.model.quantiles, lv)
+            lo, hi = level_bounds(qp, fitted.model.quantiles, lv)
             cols[f"m_{lv}"] = cqr_scores(lo, hi, yc, s)
         else:
             cols[f"m_{lv}"] = np.full(len(xc), np.nan)
@@ -365,8 +304,8 @@ def predict_rows(eng: Engine, score_static: pd.DataFrame, history_static: pd.Dat
         qp = guarded("predict_model", lambda: model_quantiles(model, x, cfg), None)
         if qp is not None and model is not None:
             qs = model.quantiles
-            m_center = np.where(usable, qp[:, _q_index(qs, 0.5)], np.nan)
-            m_raw = {lv: _level_bounds(qp, qs, lv) for lv in levels}
+            m_center = np.where(usable, qp[:, q_index(qs, 0.5)], np.nan)
+            m_raw = {lv: level_bounds(qp, qs, lv) for lv in levels}
         else:
             m_center = np.full(n, np.nan)
             m_raw = {lv: (np.full(n, np.nan), np.full(n, np.nan)) for lv in levels}

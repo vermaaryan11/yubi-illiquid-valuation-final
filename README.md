@@ -12,7 +12,7 @@
 
 **Price bonds that rarely trade, with prediction intervals you can trust.**
 
-[![CI](https://github.com/vermaaryan11/yubi-challenge-/actions/workflows/ci.yml/badge.svg)](https://github.com/vermaaryan11/yubi-challenge-/actions/workflows/ci.yml)
+[![CI](https://github.com/vermaaryan11/yubi-illiquid-valuation/actions/workflows/ci.yml/badge.svg)](https://github.com/vermaaryan11/yubi-illiquid-valuation/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11.9-3776AB?logo=python&logoColor=white)
 ![Docker](https://img.shields.io/badge/docker-digest--pinned-2496ED?logo=docker&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-105%20passing-brightgreen)
@@ -133,8 +133,8 @@ sequenceDiagram
 ## 🚀 Quick start
 
 ```bash
-git clone https://github.com/vermaaryan11/yubi-challenge-.git
-cd yubi-challenge-
+git clone https://github.com/vermaaryan11/yubi-illiquid-valuation.git
+cd yubi-illiquid-valuation
 make run          # build + price the sample  -> outputs/
 make test         # 105 tests
 ```
@@ -234,7 +234,7 @@ bond_id, point, lo_50, hi_50, lo_80, hi_80, lo_90, hi_90, lo_95, hi_95, confiden
 ## 📂 Repository layout
 
 ```
-yubi-challenge-/
+yubi-illiquid-valuation/
 ├── README.md · SUBMISSION.md · Dockerfile · Makefile
 ├── requirements.in/.lock (image, hashed) · requirements-dev.in/.lock (+ ruff, mypy) · pyproject.toml
 ├── config/default.yaml        # every tunable

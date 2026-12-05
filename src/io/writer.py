@@ -17,7 +17,7 @@ import pandas as pd
 from src.config import AppConfig, level_label
 
 FLAGS = ("high", "medium", "low")
-METHODS = ("model", "baseline", "fallback")
+METHODS = ("last_trade", "model", "baseline", "fallback")
 
 
 def output_columns(cfg: AppConfig) -> list[str]:

@@ -49,6 +49,12 @@ MUTANTS = [
         "same_day=False).median  # market level: strictly earlier days only",
         "same_day=True).median",
     ),
+    (
+        "own-last-trade route may use the bond's own same-day trade (its own label)",
+        "src/model/last_trade.py",
+        "allow_exact_matches=False",
+        "allow_exact_matches=True",
+    ),
 ]
 GUARD = "    assert_time_ordered(d, train, calib, test)\n    return TimeSplit"
 NO_GUARD = "    return TimeSplit"

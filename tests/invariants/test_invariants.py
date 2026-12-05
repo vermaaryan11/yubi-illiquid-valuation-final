@@ -17,10 +17,11 @@ from src.evaluation.calibration import binomial_halfwidth, conformal_band
 from src.evaluation.metrics import coverage, segment_coverage
 from src.features.builders import FeatureBuilder
 from src.io.writer import output_columns, validate_output
+from src.model.last_trade import own_last_trade
 from src.model.target import to_price
 from src.pipeline import evaluate, predict_rows
 from src.pricing import price_from_yield
-from tests.conftest import ROOT, Evaluated, fast_cfg, run_files, static_of, synth
+from tests.conftest import ROOT, Evaluated, fast_cfg, repeat_trades, run_files, static_of, synth
 
 
 # ---------------------------------------------------------------- leakage
@@ -78,6 +79,25 @@ def test_no_time_leakage(evaluated: Evaluated) -> None:
     a = fbs.transform(lab[same], fbs.build_history(lab))[cols].reset_index(drop=True)
     b = fbs.transform(lab[same], fbs.build_history(pert2))[cols].reset_index(drop=True)
     pd.testing.assert_frame_equal(a, b)
+
+    # Own-last-trade route: the carried trade is strictly earlier, so perturbing every label dated
+    # >= d (the rows' own labels included) never changes what rows dated d carry.
+    rcfg = fast_cfg(**{"split.bond_policy": "allow"})
+    rep = static_of(rcfg, repeat_trades(rcfg, n_bonds=150))
+    rep = rep[rep["label_valid"]].reset_index(drop=True)
+    fbr = FeatureBuilder(rcfg).fit(rep)
+    hist_r = fbr.build_history(rep).frame
+    max_age = rcfg.last_trade.max_age_days
+    has_own = np.isfinite(own_last_trade(rep["bond_id"], rep["day"], hist_r, max_age).price)
+    d0 = rep.loc[has_own, "day"].value_counts().idxmax()
+    q = rep[rep["day"] == d0]
+    pert3 = rep.copy()
+    pert3.loc[pert3["day"] >= d0, "price"] = pert3.loc[pert3["day"] >= d0, "price"] * 1.5
+    a3 = own_last_trade(q["bond_id"], q["day"], hist_r, max_age)
+    b3 = own_last_trade(q["bond_id"], q["day"], fbr.build_history(pert3).frame, max_age)
+    assert np.isfinite(a3.price).any()
+    np.testing.assert_array_equal(a3.price, b3.price)
+    np.testing.assert_array_equal(a3.spread, b3.spread)
 
 
 # ---------------------------------------------------------------- coverage

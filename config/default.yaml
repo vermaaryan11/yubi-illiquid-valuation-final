@@ -127,6 +127,15 @@ uncertainty:
   fallback_yield_halfwidth: {"0.5": 0.01, "0.8": 0.02, "0.9": 0.03, "0.95": 0.04}
   fallback_price_band: {"0.5": 0.10, "0.8": 0.20, "0.9": 0.30, "0.95": 0.40}
 
+last_trade:
+  # A bond with its OWN trade at most max_age_days before t (strictly earlier date) is priced by carrying
+  # that trade's spread to t (market move + pull to par), with a split-conformal interval calibrated on
+  # earlier repeat trades. Fewer than min_calibration_n repeat trades => the carried price borrows the
+  # model's calibrated interval width (conservative), flagged medium.
+  enabled: true
+  max_age_days: 30
+  min_calibration_n: 30
+
 synthetic:
   n_bonds: 4000
   n_unlabelled: 300

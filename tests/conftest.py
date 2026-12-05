@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 from hypothesis import settings
@@ -34,6 +35,35 @@ def fast_cfg(**overrides: object) -> AppConfig:
 def synth(cfg: AppConfig, n: int = 2500, seed: int = 7, shift: bool = False, n_unl: int = 150) -> pd.DataFrame:
     """A synthetic input frame (strings as read from CSV are not required by validate_frame)."""
     return generate(cfg, seed=seed, n_bonds=n, regime_shift=shift, n_unlabelled=n_unl).frame
+
+
+def repeat_trades(cfg: AppConfig, n_bonds: int = 400, trades: int = 4, gap_days: int = 5,
+                  bond_sd: float = 0.006, walk_sd: float = 0.0004, seed: int = 3) -> pd.DataFrame:
+    """SYNTHETIC repeat trades: each bond trades ``trades`` times, ``gap_days`` apart.
+
+    Every bond carries a persistent yield effect (sd ``bond_sd``) that no feature explains, plus
+    a random walk (``walk_sd`` per sqrt(day)): exactly the case where a bond's own last trade
+    beats any cross-sectional model.
+    """
+    from src.pricing import price_from_yield, yield_from_price
+
+    base = synth(cfg, n=n_bonds, seed=seed, n_unl=0).reset_index(drop=True)
+    rng = np.random.default_rng(seed)
+    as_of = pd.to_datetime(base["as_of_date"])
+    maturity = pd.to_datetime(base["maturity_date"])
+    coupon = base["coupon"].astype(float).to_numpy()
+    tenor0 = ((maturity - as_of).dt.days / 365.25).to_numpy()
+    y = yield_from_price(base["price"].astype(float), coupon, tenor0, cfg.pricing) + rng.normal(0, bond_sd, n_bonds)
+    frames = []
+    for k in range(trades):
+        if k:
+            y = y + rng.normal(0.0, walk_sd * np.sqrt(gap_days), n_bonds)
+        d = as_of + pd.Timedelta(days=k * gap_days)
+        tenor = ((maturity - d).dt.days / 365.25).to_numpy()
+        frames.append(base.assign(as_of_date=d.dt.strftime("%Y-%m-%d"),
+                                  price=np.round(price_from_yield(y, coupon, tenor, cfg.pricing), 4),
+                                  days_since_last_trade=gap_days if k else base["days_since_last_trade"]))
+    return pd.concat(frames, ignore_index=True)
 
 
 def static_of(cfg: AppConfig, df: pd.DataFrame) -> pd.DataFrame:

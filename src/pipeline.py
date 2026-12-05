@@ -14,6 +14,9 @@ When ``conformal.aci_gamma > 0`` the Mondrian margins are taken at a per-row wor
 from Adaptive Conformal Inference (:mod:`src.conformal.aci`), driven by dated feedback scores:
 the calibration slice, plus (in evaluation) earlier test rows -- always strictly before the
 query's date.
+
+Routing per row: own recent trade (:mod:`src.model.last_trade`) -> model -> matrix baseline ->
+fallback; the first predictor with a finite interval wins.
 """
 
 from __future__ import annotations
@@ -34,6 +37,7 @@ from src.conformal.intervals import evidence_scale, level_bounds, nest, q_index,
 from src.conformal.mondrian import MondrianCalibrator
 from src.data.split import SplitError, cross_sectional_split, rolling_origin_folds, time_split
 from src.features.builders import FeatureBuilder, is_cross_sectional
+from src.model.last_trade import CarryCalibration, calibrate_carry, carry_branch
 from src.model.quantile import QuantileModel
 from src.model.target import is_decreasing, to_price, to_target
 from src.pricing import yield_from_price
@@ -68,6 +72,7 @@ class Engine:
     n_calibration: int
     feedback: pd.DataFrame = field(default_factory=pd.DataFrame)  # dated calibration scores (ACI)
     final_alpha: dict[str, float] = field(default_factory=dict)    # ACI state after last feedback
+    carry: CarryCalibration = field(default_factory=CarryCalibration)  # own-last-trade margins
     timer: Timer = field(default_factory=Timer)
 
 
@@ -222,9 +227,26 @@ def fit_engine(
         if len(fitted.train_x):
             detector = OODDetector(cfg)
             ood = guarded("ood_fit", lambda: detector.fit(fitted.train_x), None)
-    eng = Engine(cfg=cfg, fitted=fitted, ood=ood, cal_model=cal_model, cal_base=cal_base,
-                 calibration_mode=mode, n_calibration=len(scores), feedback=scores, timer=timer)
+    with timer.stage("last_trade_calibrate"):
+        pool = _carry_pool(lab, splits, mode)
+        carry = guarded("last_trade_calibrate",
+                        lambda: calibrate_carry(fitted.fb.build_history(pool).frame, cfg), CarryCalibration())
+    eng = Engine(cfg=cfg, fitted=fitted, ood=ood, cal_model=cal_model, cal_base=cal_base, calibration_mode=mode,
+                 n_calibration=len(scores), feedback=scores, carry=carry, timer=timer)
     return eng, splits
+
+
+def _carry_pool(lab: pd.DataFrame, splits: dict[str, pd.DataFrame], mode: str) -> pd.DataFrame:
+    """Labelled rows that may calibrate the (parameter-free) carried trade: all but the test slice.
+
+    Time split: rows dated before the first test date. Cross-sectional split: bonds not in test.
+    """
+    test = splits.get("test")
+    if test is None or test.empty:
+        return lab
+    if mode == "cross_sectional":
+        return lab[~lab["bond_id"].isin(set(test["bond_id"]))]
+    return lab[lab["as_of"] < test["as_of"].min()]
 
 
 def _price_bounds(x: pd.DataFrame, point_t: FloatArr, b: dict[float, tuple[FloatArr, FloatArr]],
@@ -320,16 +342,21 @@ def predict_rows(eng: Engine, score_static: pd.DataFrame, history_static: pd.Dat
         y_hist = hist.frame["yield"].to_numpy(np.float64)
         center = float(np.nanmedian(y_hist)) if np.isfinite(y_hist).any() else None
         f_point, f_b = fallback_prices(x, center, cfg)
+    with timer.stage("last_trade"):  # the model's (else baseline's) interval lends its width if uncalibrated
+        ref_b = {lv: (np.where(m_ok, m_b[lv][0], b_b[lv][0]), np.where(m_ok, m_b[lv][1], b_b[lv][1]))
+                 for lv in levels}
+        c = carry_branch(x, hist.frame, eng.carry, cfg, widen_f, np.where(m_ok, m_point, b_point), ref_b,
+                         m_ok | b_ok)
 
-    use_m = usable & m_ok
-    use_b = usable & ~use_m & b_ok
-    method = np.where(use_m, "model", np.where(use_b, "baseline", "fallback"))
-    point = np.where(use_m, m_point, np.where(use_b, b_point, f_point))
-    bounds = {
-        lv: (np.where(use_m, m_b[lv][0], np.where(use_b, b_b[lv][0], f_b[lv][0])),
-             np.where(use_m, m_b[lv][1], np.where(use_b, b_b[lv][1], f_b[lv][1])))
-        for lv in levels
-    }
+    use_c = usable & c.ok
+    use_m = usable & ~use_c & m_ok
+    use_b = usable & ~use_c & ~use_m & b_ok
+    choice = [use_c, use_m, use_b]
+    method = np.select(choice, ["last_trade", "model", "baseline"], "fallback")
+    point = np.select(choice, [c.point, m_point, b_point], f_point)
+    bounds = {lv: (np.select(choice, [c.bounds[lv][0], m_b[lv][0], b_b[lv][0]], f_b[lv][0]),
+                   np.select(choice, [c.bounds[lv][1], m_b[lv][1], b_b[lv][1]], f_b[lv][1]))
+              for lv in levels}
     bounds = nest(point, bounds)
     floor = cfg.pricing.min_price
     point = np.maximum(point, floor)
@@ -341,6 +368,9 @@ def predict_rows(eng: Engine, score_static: pd.DataFrame, history_static: pd.Dat
         | (depth > 0) | (method == "baseline")
     low = ood_flag | (method == "fallback") | inf
     flag = np.where(low, "low", np.where(medium, "medium", "high"))
+    # own trade: high when its interval is calibrated on repeat trades, medium when it borrows a width
+    flag = np.where(use_c, np.where(ood_flag | c.clipped, "low", np.where(c.calibrated, "high", "medium")), flag)
+    depth = np.where(use_c, 0, depth)
 
     out = pd.DataFrame({"_row": x["_row"].to_numpy(), "bond_id": x["bond_id"].to_numpy(), "point": point})
     for lv in levels:
@@ -360,6 +390,9 @@ def predict_rows(eng: Engine, score_static: pd.DataFrame, history_static: pd.Dat
     out["rating_bucket"] = x["rating_bucket"].to_numpy()
     out["tenor_bucket"] = x["tenor_bucket"].to_numpy()
     out["staleness_days"] = x["staleness_days"].to_numpy()
+    out["model_point"] = np.where(usable & m_ok, m_point, np.nan)
+    out["own_last_price"] = c.own.price
+    out["own_last_age_days"] = c.own.age_days
     out["coupon"] = x["coupon"].to_numpy()
     out["tenor_years"] = x["tenor_years"].to_numpy()
     # Duration-free width: the 90%-or-nearest interval expressed in yield basis points.

@@ -228,6 +228,12 @@ class SyntheticConfig(_Strict):
     shift_noise_mult: float = Field(gt=0)
 
 
+class LastTradeConfig(_Strict):
+    enabled: bool
+    max_age_days: int = Field(ge=1)
+    min_calibration_n: int = Field(ge=1)
+
+
 class EvaluationConfig(_Strict):
     sample_coverage_tolerance: float = Field(gt=0, lt=1)
     min_segment_report_n: int = Field(ge=1)
@@ -243,6 +249,7 @@ class AppConfig(_Strict):
     model: ModelConfig
     conformal: ConformalConfig
     uncertainty: UncertaintyConfig
+    last_trade: LastTradeConfig
     synthetic: SyntheticConfig
     evaluation: EvaluationConfig
 

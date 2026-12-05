@@ -61,8 +61,8 @@ def to_input_units(df: pd.DataFrame, scale: float) -> pd.DataFrame:
     """Divide every price column by the input price scale (no-op when scale == 1)."""
     if scale == 1.0 or not len(df):
         return df
-    price_cols = [c for c in df.columns
-                  if c in ("point", "baseline_point", "true_price") or c.startswith(("lo_", "hi_", "b_lo_", "b_hi_"))]
+    named = ("point", "baseline_point", "true_price", "model_point", "own_last_price")
+    price_cols = [c for c in df.columns if c in named or c.startswith(("lo_", "hi_", "b_lo_", "b_hi_"))]
     return df.assign(**{c: df[c] / scale for c in price_cols})
 
 

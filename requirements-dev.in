@@ -1,0 +1,8 @@
+# Local development / CI lint: everything in the image plus ruff and mypy.
+# Pinned to the same versions as requirements.lock (constraint), with hashes in requirements-dev.lock.
+-c requirements.lock
+-r requirements.in
+ruff==0.7.1
+mypy==1.13.0
+pandas-stubs==2.2.3.241009
+types-PyYAML==6.0.12.20240917

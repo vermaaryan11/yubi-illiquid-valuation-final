@@ -17,6 +17,7 @@ WORKDIR /app
 
 # Dependencies first (layer cache). Every package, incl. transitive, is ==-pinned with hashes;
 # pip also checks the lock is complete (a missing transitive pin fails the build).
+# Runtime + test deps only: ruff/mypy/stubs live in requirements-dev.lock (smaller, faster cold build).
 COPY requirements.lock .
 RUN pip install --require-hashes --only-binary=:all: -r requirements.lock
 

@@ -57,6 +57,7 @@ verify:
 
 lock:
 	$(PYTHON) -m piptools compile --generate-hashes --strip-extras --allow-unsafe -o requirements.lock requirements.in
+	$(PYTHON) -m piptools compile --generate-hashes --strip-extras --allow-unsafe -o requirements-dev.lock requirements-dev.in
 
 sample:
 	$(PYTHON) -m src.cli generate-sample --out data/sample

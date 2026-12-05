@@ -23,10 +23,12 @@ echo "== static gates"
 if grep -RIn --exclude-dir=.git --exclude=verify_clean_clone.sh -E '(:latest\b|==\s*latest|@latest)' . ; then
   echo "FAIL: 'latest' found"; exit 1
 fi
-grep -q -- '--hash=sha256:' requirements.lock || { echo "FAIL: lock has no hashes"; exit 1; }
-if grep -E '^[A-Za-z0-9_.-]+' requirements.lock | grep -v '==' ; then
-  echo "FAIL: unpinned requirement in lock"; exit 1
-fi
+for lock in requirements.lock requirements-dev.lock; do
+  grep -q -- '--hash=sha256:' "$lock" || { echo "FAIL: $lock has no hashes"; exit 1; }
+  if grep -E '^[A-Za-z0-9_.-]+' "$lock" | grep -v '==' ; then
+    echo "FAIL: unpinned requirement in $lock"; exit 1
+  fi
+done
 grep -q '^FROM python:3.11.9-slim@sha256:' Dockerfile || { echo "FAIL: base image not digest-pinned"; exit 1; }
 
 echo "== make test"

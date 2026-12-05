@@ -4,4 +4,5 @@
 .mypy_cache
 .ruff_cache
 .hypothesis
+dataset
 outputs

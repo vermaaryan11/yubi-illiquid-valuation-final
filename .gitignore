@@ -5,5 +5,7 @@ __pycache__/
 .ruff_cache/
 .hypothesis/
 .venv/
+# Real market data used for local checks only: never committed (licensing).
+dataset/
 outputs/*
 !outputs/.gitkeep

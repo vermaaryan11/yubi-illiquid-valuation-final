@@ -55,44 +55,44 @@ For every bond without a fresh trade, the engine returns a **point price** and *
 ## 🏗️ Architecture
 
 ```mermaid
-flowchart LR
-    subgraph IN["📥 Input"]
-        CSV[("Bond CSV<br/>trades + bonds to price")]
+flowchart TB
+    CSV[("Bond CSV: trades + bonds to price")]
+
+    subgraph DATA["1 · Data layer"]
+        direction LR
+        V["Schema validation<br/>aliases, date order, units"] --> D["Dedup + time split<br/>cross-sectional if one date"]
     end
 
-    subgraph DATA["🧹 Data layer"]
-        V["Schema validation<br/>aliases · date order · units"]
-        D["Dedup + time split<br/>(cross-sectional if 1 date)"]
+    subgraph FEAT["2 · Point-in-time features"]
+        direction LR
+        M["Market level<br/>strictly earlier days"] ~~~ C["Leave-one-out comparables<br/>rating × tenor × sector"]
     end
 
-    subgraph FEAT["🧮 Point-in-time features"]
-        M["Market level<br/>(strictly earlier days)"]
-        C["Leave-one-out comparables<br/>rating × tenor × sector"]
+    subgraph MODEL["3a · Model route"]
+        direction LR
+        B["Matrix-pricing<br/>baseline"] --> Q["9 quantile HGB models<br/>+ rating-monotone projection"]
     end
 
-    subgraph MODEL["🤖 Models"]
-        L["Own last trade<br/>carried spread + conformal"]
-        B["Matrix-pricing baseline"]
-        Q["9 × HistGradientBoosting<br/>quantile residual models<br/>+ rating-monotone projection"]
+    subgraph LT["3b · Own-last-trade route"]
+        L["Bond traded ≤ 30 days ago:<br/>carry its spread + conformal band"]
     end
 
-    subgraph CAL["🎯 Calibration"]
-        CQR["Mondrian CQR<br/>per rating × tenor segment"]
-        ACI["Adaptive Conformal<br/>Inference (γ = 0.01)"]
+    subgraph CAL["4 · Calibration"]
+        direction LR
+        CQR["Mondrian CQR<br/>per rating × tenor"] --> ACI["Adaptive conformal<br/>inference, γ = 0.01"]
     end
 
-    subgraph SAFE["🛡️ Safety"]
-        O["OOD detector<br/>range · kNN · sparsity · staleness"]
-        F["Fallback chain<br/>last trade → model → baseline → wide"]
+    subgraph SAFE["5 · Safety"]
+        direction LR
+        O["OOD detector<br/>range, kNN, sparsity, staleness"] --> F["Fallback chain<br/>last trade → model → baseline → wide"]
     end
 
-    subgraph OUT["📤 Output"]
-        P[("predictions.csv<br/>metrics.json<br/>calibration.png")]
-    end
+    OUT[("predictions.csv · metrics.json · calibration.png")]
 
-    CSV --> V --> D --> M & C
-    M & C --> B --> Q --> CQR --> ACI --> O --> F --> P
-    M & C --> L --> F
+    CSV --> DATA --> FEAT
+    FEAT --> MODEL --> CAL --> SAFE
+    FEAT --> LT --> SAFE
+    SAFE --> OUT
 ```
 
 ### Execution flow

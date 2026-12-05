@@ -1,6 +1,6 @@
 **Run:** `make run` (builds the pinned Docker image, prices the sample, writes `outputs/`)
 **Test:** `make test` (105 unit, invariant and edge-case tests, ~65 s in the container on an i5-13500H laptop with 16 GB)
-**Runtime:** ~15 s once the image is built (same laptop); a cache-cold `docker build` is download-bound (108 MB of wheels): 3–13 min on a home link
+**Runtime:** ~15 s once the image is built (same laptop); a cache-cold `docker build` + run takes 55 s on GitHub Actions (ubuntu-24.04) and 3–13 min on a home link (download-bound: 108 MB of wheels)
 **Outputs:** `outputs/predictions.csv`, `eval_predictions.csv`, `metrics.json`, `calibration.png`, `diagnostics.csv`
 **Prerequisites:** Docker + GNU make (no network at runtime, no API keys). No `make`? Use the two `docker` commands under [Run without make](#run-without-make). Without Docker, `make run` falls back to the local `python` (3.11).
 
@@ -43,7 +43,7 @@ For every bond without a fresh trade, the engine returns a **point price** and *
 | Interval width vs baseline at equal coverage | **12.8 % narrower** at 90 % (11–19 % across levels) |
 | 90 % coverage after a regime shift: plain CQR → ACI | **0.794 → 0.868** |
 | 10× stress input (40,000 rows) | completes, all outputs valid |
-| Cache-cold Docker build + full run | **3–13 min** on a home link (download-bound) |
+| Cache-cold Docker build + full run | **55 s** on GitHub Actions; 3–13 min on a home link (download-bound) |
 | Real NSE trades, next day (not shipped; see TECHNICAL_NOTES §6) | MAE **2.23 → 0.70**; bonds that traded the day before **1.97 → 0.298** (= "same as yesterday") |
 
 ![Held-out calibration, width vs evidence and PIT histogram](docs/calibration.png)

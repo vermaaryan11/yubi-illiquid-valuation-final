@@ -1,23 +1,23 @@
-         8001904 function calls (7902693 primitive calls) in 15.501 seconds
+         8542278 function calls (8433112 primitive calls) in 21.298 seconds
 
    Ordered by: internal time
-   List reduced from 3328 to 15 due to restriction <15>
+   List reduced from 3528 to 15 due to restriction <15>
 
    ncalls  tottime  percall  cumtime  percall filename:lineno(function)
-    13500    3.167    0.000    3.176    0.000 D:\yubi-venv\Lib\site-packages\sklearn\ensemble\_hist_gradient_boosting\predictor.py:45(predict)
-    37800    1.619    0.000    2.882    0.000 D:\yubi-venv\Lib\site-packages\sklearn\ensemble\_hist_gradient_boosting\grower.py:472(split_next)
-    56287    0.754    0.000    0.805    0.000 D:\yubi-venv\Lib\site-packages\sklearn\ensemble\_hist_gradient_boosting\grower.py:447(_compute_best_split_and_push)
-    40658    0.578    0.000    3.121    0.000 D:\yubi-venv\Lib\site-packages\numpy\lib\_function_base_impl.py:4738(_quantile)
-78300/2700    0.442    0.000    0.442    0.000 D:\yubi-venv\Lib\site-packages\sklearn\ensemble\_hist_gradient_boosting\grower.py:731(_fill_predictor_arrays)
-   272532    0.408    0.000    0.408    0.000 {method 'reduce' of 'numpy.ufunc' objects}
-    40658    0.370    0.000    0.382    0.000 D:\yubi-venv\Lib\site-packages\numpy\lib\_function_base_impl.py:4606(_lerp)
-    40658    0.340    0.000    0.805    0.000 D:\yubi-venv\Lib\site-packages\numpy\lib\_function_base_impl.py:4703(_get_indexes)
-     2700    0.322    0.000    4.379    0.002 D:\yubi-venv\Lib\site-packages\sklearn\ensemble\_hist_gradient_boosting\gradient_boosting.py:65(_update_leaves_values)
-    51374    0.297    0.000    0.396    0.000 D:\yubi-venv\Lib\site-packages\numpy\lib\_arraysetops_impl.py:344(_unique1d)
-     1340    0.285    0.000    0.814    0.001 D:\yubi-challenge-\src\features\comparables.py:52(_vectorized_impl)
-     6144    0.231    0.000    0.906    0.000 D:\yubi-challenge-\src\conformal\mondrian.py:74(lookup)
-    21505    0.231    0.000    0.231    0.000 {method 'argsort' of 'numpy.ndarray' objects}
-     2700    0.203    0.000    0.280    0.000 D:\yubi-venv\Lib\site-packages\sklearn\ensemble\_hist_gradient_boosting\grower.py:403(_initialize_root)
-       18    0.182    0.010    8.636    0.480 D:\yubi-venv\Lib\site-packages\sklearn\ensemble\_hist_gradient_boosting\gradient_boosting.py:533(fit)
+    13500    3.662    0.000    3.679    0.000 D:\yubi-venv\Lib\site-packages\sklearn\ensemble\_hist_gradient_boosting\predictor.py:45(predict)
+    37800    2.471    0.000    4.167    0.000 D:\yubi-venv\Lib\site-packages\sklearn\ensemble\_hist_gradient_boosting\grower.py:472(split_next)
+    56287    1.020    0.000    1.089    0.000 D:\yubi-venv\Lib\site-packages\sklearn\ensemble\_hist_gradient_boosting\grower.py:447(_compute_best_split_and_push)
+    40664    0.788    0.000    4.008    0.000 D:\yubi-venv\Lib\site-packages\numpy\lib\_function_base_impl.py:4738(_quantile)
+   293317    0.602    0.000    0.602    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+78300/2700    0.495    0.000    0.495    0.000 D:\yubi-venv\Lib\site-packages\sklearn\ensemble\_hist_gradient_boosting\grower.py:731(_fill_predictor_arrays)
+     2700    0.476    0.000    5.715    0.002 D:\yubi-venv\Lib\site-packages\sklearn\ensemble\_hist_gradient_boosting\gradient_boosting.py:65(_update_leaves_values)
+    40664    0.474    0.000    0.488    0.000 D:\yubi-venv\Lib\site-packages\numpy\lib\_function_base_impl.py:4606(_lerp)
+    40664    0.433    0.000    1.018    0.000 D:\yubi-venv\Lib\site-packages\numpy\lib\_function_base_impl.py:4703(_get_indexes)
+     1342    0.417    0.000    1.236    0.001 D:\yubi-challenge-\src\features\comparables.py:52(_vectorized_impl)
+    51384    0.390    0.000    0.536    0.000 D:\yubi-venv\Lib\site-packages\numpy\lib\_arraysetops_impl.py:344(_unique1d)
+    21542    0.342    0.000    0.342    0.000 {method 'argsort' of 'numpy.ndarray' objects}
+     2700    0.298    0.000    0.420    0.000 D:\yubi-venv\Lib\site-packages\sklearn\ensemble\_hist_gradient_boosting\grower.py:403(_initialize_root)
+     6144    0.283    0.000    1.126    0.000 D:\yubi-challenge-\src\conformal\mondrian.py:74(lookup)
+       18    0.279    0.016   11.829    0.657 D:\yubi-venv\Lib\site-packages\sklearn\ensemble\_hist_gradient_boosting\gradient_boosting.py:533(fit)
 
 

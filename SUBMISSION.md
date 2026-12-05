@@ -3,7 +3,7 @@
 * **Candidate Name:** Aryan Verma
 * **Institution & Roll Identifier:** Vellore Institute of Technology (VIT), Chennai | 23BCE1562
 * **GitHub Repository Link:** https://github.com/vermaaryan11/yubi-challenge-
-* **Target Commit Hash:** (next commit)
+* **Target Commit Hash:** 3ebb81d4b9f881f496721cb9df85a7d4503baaf6
 
 ## 1. Problem Definition
 Bonds trade rarely but must be marked daily. Estimate each bond's price plus nested 50/80/90/95% intervals that cover *later, unseen* trades, survive regime shifts and widen when evidence is thin, using only data dated ≤ t, never the bond's own price.

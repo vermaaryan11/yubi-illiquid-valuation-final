@@ -1,4 +1,4 @@
-"""System invariants. Each test name is the invariant it proves (see SUBMISSION.md table)."""
+"""System invariants. Each test name is the invariant it proves (see the README "Guarantees" table)."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 """Input schema validation and type coercion.
 
-Policy (documented in SUBMISSION.md):
+Policy (documented in docs/TECHNICAL_NOTES.md):
 * Missing *required* column, empty file, header-only file -> :class:`DataValidationError`
   (the CLI turns it into a one-line message and exit code 2; no traceback).
 * Missing *optional* column -> created empty (all-missing) with a warning.

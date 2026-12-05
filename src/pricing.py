@@ -1,6 +1,6 @@
 """Bond discounting: price <-> yield for a plain bullet bond (vectorised).
 
-Conventions (documented assumptions, see SUBMISSION.md):
+Conventions (documented assumptions, see docs/TECHNICAL_NOTES.md):
 * Bullet bond, fixed coupon ``coupon_pct`` (% of face per year) paid ``freq`` times a year,
   last coupon + face at ``tenor`` years. Coupon dates are counted back from maturity in
   steps of ``1/freq``; only strictly future dates (t > 0) are paid.
